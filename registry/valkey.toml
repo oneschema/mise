@@ -1,0 +1,25 @@
+description = "A high-performance data structure server"
+os = ["linux"]
+test = { cmd = "valkey-server --version", expected = "v={{version}}" }
+url = "https://valkey.io"
+version_order = "semver"
+
+bins = [
+  "valkey-benchmark",
+  "valkey-check-aof",
+  "valkey-check-rdb",
+  "valkey-cli",
+  "valkey-sentinel",
+  "valkey-server",
+]
+
+[[backends]]
+full = "http:valkey"
+platforms = ["linux-x64", "linux-arm64"]
+
+[backends.options]
+checksum_url = 'https://download.valkey.io/releases/valkey-{{ version }}-jammy-{{ arch(x64="x86_64") }}.tar.gz.sha256'
+url = 'https://download.valkey.io/releases/valkey-{{ version }}-jammy-{{ arch(x64="x86_64") }}.tar.gz'
+# These tags lack at least one of the two Jammy archives.
+version_expr = 'split(body, "\n") | filter({ # contains "refs/tags/" }) | map({ last(split(#, "refs/tags/")) }) | filter({ # matches "^[0-9]+[.][0-9]+[.][0-9]+$" && !(# in ["7.2.4", "7.2.8", "8.0.2", "8.0.8"]) })'
+version_list_url = "https://github.com/valkey-io/valkey/info/refs?service=git-upload-pack"
